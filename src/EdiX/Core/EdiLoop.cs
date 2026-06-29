@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Immutable;
 
 namespace EdiX.Core;
@@ -56,4 +57,59 @@ public sealed class EdiLoop
 
     /// <inheritdoc/>
     public override string ToString() => $"Loop {LoopId} (iteration {Iteration})";
+}
+
+/// <summary>
+/// An ordered, named collection of <see cref="EdiLoop"/> instances materialized from schema-aware parsing.
+/// </summary>
+public sealed class EdiLoopCollection : IEnumerable<EdiLoop>
+{
+    private readonly ImmutableArray<EdiLoop> _loops;
+
+    internal EdiLoopCollection(ImmutableArray<EdiLoop> loops) => _loops = loops;
+
+    /// <summary>Shared empty instance.</summary>
+    internal static readonly EdiLoopCollection Empty = new(ImmutableArray<EdiLoop>.Empty);
+
+    /// <summary>Returns all iterations of the loop with the given identifier. Empty array if not found.</summary>
+    public ImmutableArray<EdiLoop> this[string loopId]
+    {
+        get
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(loopId);
+            return _loops.Where(l => l.LoopId == loopId).ToImmutableArray();
+        }
+    }
+
+    /// <summary>Returns the first iteration of the named loop.</summary>
+    /// <exception cref="InvalidOperationException">Thrown when no loop with that ID exists.</exception>
+    public EdiLoop First(string loopId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(loopId);
+        return _loops.First(l => l.LoopId == loopId);
+    }
+
+    /// <summary>Returns the first iteration of the named loop, or <see langword="null"/> if not found.</summary>
+    public EdiLoop? FirstOrDefault(string loopId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(loopId);
+        return _loops.FirstOrDefault(l => l.LoopId == loopId);
+    }
+
+    /// <summary>Returns the first matching iteration, or <see langword="null"/> if none match.</summary>
+    public EdiLoop? FirstOrDefault(string loopId, Func<EdiLoop, bool> predicate)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(loopId);
+        ArgumentNullException.ThrowIfNull(predicate);
+        return _loops.FirstOrDefault(l => l.LoopId == loopId && predicate(l));
+    }
+
+    /// <summary>Total number of loop iterations across all loop IDs.</summary>
+    public int Count => _loops.Length;
+
+    /// <inheritdoc/>
+    public IEnumerator<EdiLoop> GetEnumerator() =>
+        ((IEnumerable<EdiLoop>)_loops).GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

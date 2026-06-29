@@ -427,3 +427,10 @@ FodyWeavers.xsd
 *.msix
 *.msm
 *.msp
+
+
+# ignore rider project files
+.idea/
+
+# ignore macOS system files
+.DS_Store

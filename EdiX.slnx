@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="src/EdiX/EdiX.csproj" />
+  <Project Path="tests/EdiX.Tests/EdiX.Tests.csproj" />
+</Solution>

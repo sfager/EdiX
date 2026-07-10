@@ -78,16 +78,28 @@ public sealed class EdiDocument
     // ── Segment Operations (Phase 5) ──────────────────────────────────────────
 
     /// <summary>
-    /// Returns a new <see cref="EdiDocument"/> with a segment inserted at the specified position.
+    /// Returns a new <see cref="EdiDocument"/> with a segment inserted immediately before the addressed segment.
     /// The original document is unchanged.
     /// </summary>
-    /// <param name="address">The address to insert relative to.</param>
+    /// <param name="address">The address of the segment to insert before.</param>
     /// <param name="segment">The segment to insert.</param>
-    /// <param name="position">Whether to insert before or after the addressed segment. Default is After.</param>
     /// <returns>A new document with the segment inserted.</returns>
     /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="address"/> refers to a non-existent location.</exception>
-    public EdiDocument InsertSegment(SegmentAddress address, EdiSegment segment,
-        InsertPosition position = InsertPosition.After)
+    public EdiDocument InsertSegmentBefore(SegmentAddress address, EdiSegment segment) =>
+        InsertSegment(address, segment, InsertPosition.Before);
+
+    /// <summary>
+    /// Returns a new <see cref="EdiDocument"/> with a segment inserted immediately after the addressed segment.
+    /// The original document is unchanged.
+    /// </summary>
+    /// <param name="address">The address of the segment to insert after.</param>
+    /// <param name="segment">The segment to insert.</param>
+    /// <returns>A new document with the segment inserted.</returns>
+    /// <exception cref="ArgumentOutOfRangeException">Thrown when <paramref name="address"/> refers to a non-existent location.</exception>
+    public EdiDocument InsertSegmentAfter(SegmentAddress address, EdiSegment segment) =>
+        InsertSegment(address, segment, InsertPosition.After);
+
+    private EdiDocument InsertSegment(SegmentAddress address, EdiSegment segment, InsertPosition position)
     {
         ArgumentNullException.ThrowIfNull(segment);
         
@@ -640,4 +652,3 @@ public sealed class EdiDocument
         return EdiDialect.X12;  // Default fallback
     }
 }
-

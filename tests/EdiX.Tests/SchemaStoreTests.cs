@@ -15,28 +15,31 @@ public class SchemaStoreTests
     [OneTimeSetUp]
     public void OneTimeSetup()
     {
-        Environment.SetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING", "UseDevelopmentStorage=true");    
+        //Environment.SetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING", "UseDevelopmentStorage=true");    
     }
 
     [OneTimeTearDown]
     public void OneTimeTearDown()
     {
-        Environment.SetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING", null);
+        //Environment.SetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING", null);
     }
     
     [Test]
-    public async Task TestLoadAsync_UseFileSystemSchemaStore_LoadsSchemaSavedToDisk()
+    public async Task TestLoadAsync_WhenUsingFileSystemSchemaStore_LoadsSchemaSavedToDisk()
     {
+        // Arrange
         var schema = X12_850_004010.Schema;
         var rootPath = CreateTempDirectory();
 
         try
         {
+            // Act
             await SaveSchemaToFileSystemAsync(rootPath, schema);
             var store = new FileSystemSchemaStore(new FileSystemSchemaStoreOptions { RootPath = rootPath });
 
             var loaded = await store.LoadAsync(schema.Key);
 
+            // Assert
             Assert.That(loaded, Is.Not.Null);
             Assert.That(loaded!.Key, Is.EqualTo(schema.Key));
             Assert.That(loaded.Description, Is.EqualTo(schema.Description));
@@ -49,20 +52,23 @@ public class SchemaStoreTests
     }
 
     [Test]
-    public async Task TestLoadAllAsync_UseFileSystemSchemaStore_LoadsAllSavedSchemas()
+    public async Task TestLoadAllAsync_WhenUsingFileSystemSchemaStore_LoadsAllSavedSchemas()
     {
+        // Arrange
         var x12Schema = X12_850_004010.Schema;
         var edifactSchema = EDIFACT_ORDERS_D96A.Schema;
         var rootPath = CreateTempDirectory();
 
         try
         {
+            // Act
             await SaveSchemaToFileSystemAsync(rootPath, x12Schema);
             await SaveSchemaToFileSystemAsync(rootPath, edifactSchema);
 
             var store = new FileSystemSchemaStore(new FileSystemSchemaStoreOptions { RootPath = rootPath });
             var loaded = await store.LoadAllAsync();
 
+            // Assert
             Assert.That(loaded.Select(s => s.Key), Does.Contain(x12Schema.Key));
             Assert.That(loaded.Select(s => s.Key), Does.Contain(edifactSchema.Key));
         }
@@ -73,8 +79,9 @@ public class SchemaStoreTests
     }
 
     [Test]
-    public async Task TestLoadAsync_UseAzureBlobSchemaStore_LoadsSchemaSavedToBlob()
+    public async Task TestLoadAsync_WhenUsingAzureBlobSchemaStore_LoadsSchemaSavedToBlob()
     {
+        // Arrange
         var connectionString = Environment.GetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING");
 
@@ -89,6 +96,7 @@ public class SchemaStoreTests
 
         try
         {
+            // Act
             await containerClient.CreateIfNotExistsAsync();
             await SaveSchemaToBlobAsync(containerClient, schema);
 
@@ -101,6 +109,7 @@ public class SchemaStoreTests
 
             var loaded = await store.LoadAsync(schema.Key);
 
+            // Assert
             Assert.That(loaded, Is.Not.Null);
             Assert.That(loaded!.Key, Is.EqualTo(schema.Key));
             Assert.That(loaded.Description, Is.EqualTo(schema.Description));
@@ -112,8 +121,9 @@ public class SchemaStoreTests
     }
 
     [Test]
-    public async Task TestLoadAllAsync_UseAzureBlobSchemaStore_LoadsAllSavedSchemas()
+    public async Task TestLoadAllAsync_WhenUsingAzureBlobSchemaStore_LoadsAllSavedSchemas()
     {
+        // Arrange
         var connectionString = Environment.GetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING")
             ?? Environment.GetEnvironmentVariable("AZURE_STORAGE_CONNECTION_STRING");
 
@@ -129,6 +139,7 @@ public class SchemaStoreTests
 
         try
         {
+            // Act
             await containerClient.CreateIfNotExistsAsync();
             await SaveSchemaToBlobAsync(containerClient, x12Schema);
             await SaveSchemaToBlobAsync(containerClient, edifactSchema);
@@ -142,6 +153,7 @@ public class SchemaStoreTests
 
             var loaded = await store.LoadAllAsync();
 
+            // Assert
             Assert.That(loaded.Select(s => s.Key), Does.Contain(x12Schema.Key));
             Assert.That(loaded.Select(s => s.Key), Does.Contain(edifactSchema.Key));
         }

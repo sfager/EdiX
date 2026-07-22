@@ -1,0 +1,23 @@
+{
+  "skill_name": "csharp-nunit-aaa-tests",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "I need to write NUnit tests for a UserService class with a method `CreateUser(User user)` that takes a User object and returns the created user with an ID. The method should validate that email is not empty, and throw ArgumentException if it is. Please generate tests covering both the success case and the validation failure case.",
+      "expected_output": "Complete test class UserServiceTests with two test methods following AAA pattern: one for successful user creation, one for empty email validation, using method naming convention Test[Method]_When[Condition]_[Expectation]",
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "Generate NUnit tests for an async method: `public async Task<User> GetUserByIdAsync(int userId)` in UserRepository class. This method fetches a user from a database. I want tests for when a user exists (returns user) and when user is not found (returns null). Use FluentAssertions for assertions. Use [TestCase] to create parameterized tests with different user IDs.",
+      "expected_output": "Complete test class UserRepositoryTests with async test methods using Task<void>, mocked dependencies, FluentAssertions, and parameterized tests with [TestCase] attributes",
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "I have a Calculator class with method `public int Divide(int dividend, int divisor)` that should throw DivideByZeroException when divisor is zero. Create comprehensive NUnit tests including: (1) successful division returning correct result, (2) division by zero throws exception. Use both NUnit Assert and FluentAssertions styles in the test class.",
+      "expected_output": "Complete test class CalculatorTests with multiple test methods demonstrating both assertion styles, proper exception testing, and AAA pattern structure",
+      "files": []
+    }
+  ]
+}

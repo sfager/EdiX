@@ -8,29 +8,35 @@ namespace EdiX.Tests;
 public class EdiDocumentTests
 {
     [Test]
-    public void TestEditSegment_UpdatesTargetSegment_AndLeavesOriginalUnchanged()
+    public void TestEditSegment_WhenTargetSegmentExists_UpdatesSegmentAndLeavesOriginalUnchanged()
     {
+        // Arrange
         var original = CreateX12Document();
         var address = new SegmentAddress(0, 0, 0);
 
+        // Act
         var updated = original.EditSegment(address, editor => editor.SetElement(1, "ZZ"));
 
+        // Assert
         Assert.That(updated, Is.Not.SameAs(original));
         Assert.That(updated.Interchange.Groups[0].Transactions[0].Segments[0].ElementValue(1), Is.EqualTo("ZZ"));
         Assert.That(original.Interchange.Groups[0].Transactions[0].Segments[0].ElementValue(1), Is.EqualTo("00"));
     }
 
     [Test]
-    public void TestInsertSegment_InsertsBeforeAndRenumbersPositions()
+    public void TestInsertSegmentBefore_WhenAddressIsValid_InsertsSegmentAndRenumbersPositions()
     {
+        // Arrange
         var original = CreateX12Document();
         var tx = original.Interchange.Groups[0].Transactions[0];
         var address = new SegmentAddress(0, 0, 1);
         var segmentToInsert = tx.Segments[0];
 
+        // Act
         var updated = original.InsertSegmentBefore(address, segmentToInsert);
         var updatedSegments = updated.Interchange.Groups[0].Transactions[0].Segments;
 
+        // Assert
         Assert.That(updatedSegments.Length, Is.EqualTo(3));
         Assert.That(updatedSegments[0].Id, Is.EqualTo("BEG"));
         Assert.That(updatedSegments[1].Id, Is.EqualTo("BEG"));
@@ -40,12 +46,16 @@ public class EdiDocumentTests
     }
 
     [Test]
-    public void RemoveSegment_RemovesTargetAndRenumbersPositions()
+    public void TestRemoveSegment_WhenTargetSegmentExists_RemovesSegmentAndRenumbersPositions()
     {
+        // Arrange
         var original = CreateX12Document();
+
+        // Act
         var updated = original.RemoveSegment(new SegmentAddress(0, 0, 0));
         var updatedSegments = updated.Interchange.Groups[0].Transactions[0].Segments;
 
+        // Assert
         Assert.That(updatedSegments.Length, Is.EqualTo(1));
         Assert.That(updatedSegments[0].Id, Is.EqualTo("REF"));
         Assert.That(updatedSegments[0].Position, Is.EqualTo(0));
@@ -53,44 +63,59 @@ public class EdiDocumentTests
     }
 
     [Test]
-    public void EditSegment_WithInvalidAddress_Throws()
+    public void TestEditSegment_WhenAddressIsInvalid_ThrowsArgumentOutOfRangeException()
     {
+        // Arrange
         var document = CreateX12Document();
 
+        // Act & Assert
         Assert.Throws<ArgumentOutOfRangeException>(() =>
             document.EditSegment(new SegmentAddress(3, 0, 0), _ => { }));
     }
 
     [Test]
-    public void EditInterchangeHeader_X12EditorOnEdifactDocument_Throws()
+    public void TestEditInterchangeHeader_WhenUsingX12EditorOnEdifactDocument_ThrowsInvalidOperationException()
     {
+        // Arrange
         var document = CreateEdifactDocument();
 
+        // Act & Assert
         Assert.Throws<InvalidOperationException>(() =>
             document.EditInterchangeHeader((EdiX.X12.X12InterchangeHeaderEditor editor) => editor.SetSenderId("NEW-SENDER")));
     }
 
     [Test]
-    public void Parse_DetectsX12AndEdifactDialects()
+    public void TestParse_WhenDialectPrefixesAreValid_DetectsX12AndEdifactDialects()
     {
+        // Arrange
+
+        // Act
         var x12 = EdiDocument.Parse(ValidX12);
         var edifact = EdiDocument.Parse(ValidEdifact);
 
+        // Assert
         Assert.That(x12.Interchange.Dialect, Is.EqualTo(EdiDialect.X12));
         Assert.That(edifact.Interchange.Dialect, Is.EqualTo(EdiDialect.Edifact));
     }
 
     [Test]
-    public void Parse_WithUnknownPrefix_ThrowsEdiParseException()
+    public void TestParse_WhenPrefixIsUnknown_ThrowsEdiParseException()
     {
+        // Arrange
+
+        // Act & Assert
         Assert.Throws<EdiParseException>(() => EdiDocument.Parse("NOT-AN-EDI-DOCUMENT"));
     }
 
     [Test]
-    public void TryParse_WithUnknownPrefix_ReturnsErrorsAndFallbackDocument()
+    public void TestTryParse_WhenPrefixIsUnknown_ReturnsErrorsAndFallbackDocument()
     {
+        // Arrange
+
+        // Act
         var result = EdiDocument.TryParse("NOT-AN-EDI-DOCUMENT");
 
+        // Assert
         Assert.That(result.HasErrors, Is.True);
         Assert.That(result.Document.Interchange.Dialect, Is.EqualTo(EdiDialect.X12));
         Assert.That(result.Document.Interchange.HeaderSegment.Id, Is.EqualTo("ISA"));
@@ -98,37 +123,46 @@ public class EdiDocumentTests
     }
 
     [Test]
-    public async Task Parse_StreamAndAsyncVariants_ProduceEquivalentDocuments()
+    public async Task TestParse_WhenUsingStreamAndAsyncVariants_ProducesEquivalentDocuments()
     {
+        // Arrange
         var text = ValidX12;
         var expected = EdiDocument.Parse(text);
 
         using var streamForSync = new MemoryStream(Encoding.UTF8.GetBytes(text));
         using var streamForAsync = new MemoryStream(Encoding.UTF8.GetBytes(text));
 
+        // Act
         var fromStream = EdiDocument.Parse(streamForSync);
         var fromAsync = await EdiDocument.ParseAsync(streamForAsync);
 
+        // Assert
         Assert.That(EdiDocument.AreEquivalent(expected, fromStream), Is.True);
         Assert.That(EdiDocument.AreEquivalent(expected, fromAsync), Is.True);
     }
 
     [Test]
-    public void AreEquivalent_ReturnsFalseWhenSegmentValueDiffers()
+    public void TestAreEquivalent_WhenSegmentValueDiffers_ReturnsFalse()
     {
+        // Arrange
         var original = EdiDocument.Parse(ValidX12);
         var reparsed = EdiDocument.Parse(ValidX12);
         var modified = reparsed.EditSegment(new SegmentAddress(0, 0, 0), editor => editor.SetElement(1, "DIFF"));
 
+        // Act
+
+        // Assert
         Assert.That(EdiDocument.AreEquivalent(original, reparsed), Is.True);
         Assert.That(EdiDocument.AreEquivalent(original, modified), Is.False);
     }
 
     [Test]
-    public async Task WriteMethods_ProduceParseableOutput()
+    public async Task TestWriteMethods_WhenWritingDocument_ProducesParseableEquivalentOutput()
     {
+        // Arrange
         var document = CreateEdifactDocument();
 
+        // Act
         using var syncStream = new MemoryStream();
         document.WriteTo(syncStream);
         var syncText = Encoding.UTF8.GetString(syncStream.ToArray());
@@ -141,6 +175,7 @@ public class EdiDocumentTests
         var normalizedAsync = NormalizeEdiText(asyncText);
         var normalizedToEdi = NormalizeEdiText(toEdiStringText);
 
+        // Assert
         Assert.That(normalizedSync, Does.Contain("UNB+"));
         Assert.That(normalizedAsync, Does.Contain("UNB+"));
         Assert.That(normalizedToEdi, Does.Contain("UNB+"));

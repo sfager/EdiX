@@ -15,6 +15,26 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <Compile Remove="edi-schemas\**" />
+      <EmbeddedResource Remove="edi-schemas\**" />
+      <None Remove="edi-schemas\**" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <None Remove="Schema\JsonSchemas\edi-schema-edifact-2020-12.json" />
+      <None Remove="Schema\JsonSchemas\edi-schema-x12-2020-12.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <EmbeddedResource Include="Schema\JsonSchemas\edi-schema-edifact-2020-12.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
+      <EmbeddedResource Include="Schema\JsonSchemas\edi-schema-x12-2020-12.json">
+        <CopyToOutputDirectory>Never</CopyToOutputDirectory>
+      </EmbeddedResource>
+    </ItemGroup>
+
+    <ItemGroup>
         <PackageReference Include="Azure.Storage.Blobs" Version="12.22.0" />
     </ItemGroup>
 

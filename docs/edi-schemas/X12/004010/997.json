@@ -1,0 +1,97 @@
+{
+  "key": {
+    "dialect": "X12",
+    "transactionType": "997",
+    "version": "004",
+    "release": "010",
+    "controllingAgency": null,
+    "associationCode": null
+  },
+  "description": "X12 004010 Functional Acknowledgment (997) schema — expanded (best-effort)",
+  "loops": [],
+  "segments": [
+    { "id": "ISA", "description": "Interchange Control Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"AuthorizationInformationQualifier","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":2,"name":"AuthorizationInformation","usage":"Optional","dataType":"AN","minLength":10,"maxLength":10},
+        {"position":3,"name":"SecurityInformationQualifier","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":4,"name":"SecurityInformation","usage":"Optional","dataType":"AN","minLength":10,"maxLength":10},
+        {"position":5,"name":"InterchangeIdQualifier1","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":6,"name":"InterchangeSenderId","usage":"Mandatory","dataType":"AN","minLength":15,"maxLength":15},
+        {"position":7,"name":"InterchangeIdQualifier2","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":8,"name":"InterchangeReceiverId","usage":"Mandatory","dataType":"AN","minLength":15,"maxLength":15},
+        {"position":9,"name":"InterchangeDate","usage":"Mandatory","dataType":"DT","minLength":6,"maxLength":6},
+        {"position":10,"name":"InterchangeTime","usage":"Mandatory","dataType":"TM","minLength":4,"maxLength":4},
+        {"position":11,"name":"InterchangeControlStandardsId","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":12,"name":"InterchangeControlVersionNumber","usage":"Mandatory","dataType":"ID","minLength":5,"maxLength":5},
+        {"position":13,"name":"InterchangeControlNumber","usage":"Mandatory","dataType":"N0","minLength":9,"maxLength":9},
+        {"position":14,"name":"AcknowledgementRequested","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":15,"name":"UsageIndicator","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":16,"name":"ComponentElementSeparator","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":1}
+      ]},
+
+    { "id": "GS", "description": "Functional Group Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"FunctionalIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":2,"name":"ApplicationSenderCode","usage":"Mandatory","dataType":"AN","minLength":2,"maxLength":15},
+        {"position":3,"name":"ApplicationReceiverCode","usage":"Mandatory","dataType":"AN","minLength":2,"maxLength":15},
+        {"position":4,"name":"Date","usage":"Mandatory","dataType":"DT","minLength":8,"maxLength":8},
+        {"position":5,"name":"Time","usage":"Mandatory","dataType":"TM","minLength":4,"maxLength":8},
+        {"position":6,"name":"GroupControlNumber","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":9},
+        {"position":7,"name":"ResponsibleAgencyCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":2},
+        {"position":8,"name":"Version","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":12}
+      ]},
+
+    { "id": "ST", "description": "Transaction Set Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"TransactionSetIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":3,"maxLength":3},
+        {"position":2,"name":"TransactionSetControlNumber","usage":"Mandatory","dataType":"AN","minLength":4,"maxLength":9}
+      ]},
+
+    { "id": "AK1", "description": "Functional Group Response Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"FunctionalIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":2},
+        {"position":2,"name":"GroupControlNumber","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":9}
+      ]},
+
+    { "id": "AK2", "description": "Transaction Set Response Header", "usage": "Optional", "maxRepeat": 1000, "elements": [
+        {"position":1,"name":"TransactionSetIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":3,"maxLength":3},
+        {"position":2,"name":"TransactionSetControlNumber","usage":"Mandatory","dataType":"AN","minLength":4,"maxLength":9}
+      ]},
+
+    { "id": "AK3", "description": "Data Segment Note", "usage": "Optional", "maxRepeat": 1000, "elements": [
+        {"position":1,"name":"SegmentIDCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":3},
+        {"position":2,"name":"SegmentPositionInTransaction","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6},
+        {"position":3,"name":"LoopIdentifier","usage":"Optional","dataType":"AN","minLength":1,"maxLength":4}
+      ]},
+
+    { "id": "AK4", "description": "Data Element Note", "usage": "Optional", "maxRepeat": 1000, "elements": [
+        {"position":1,"name":"ElementPositionInSegment","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":3},
+        {"position":2,"name":"DataElementReferenceNumber","usage":"Optional","dataType":"AN","minLength":1,"maxLength":4},
+        {"position":3,"name":"DataElementSyntaxErrorCode","usage":"Optional","dataType":"ID","minLength":1,"maxLength":3}
+      ]},
+
+    { "id": "AK5", "description": "Transaction Set Acknowledgment", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"TransactionSetAcknowledgmentCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":2,"name":"TransactionSetSyntaxErrorCode1","usage":"Optional","dataType":"ID","minLength":1,"maxLength":3}
+      ]},
+
+    { "id": "AK9", "description": "Functional Group Acknowledgment Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"FunctionalGroupAcknowledgmentCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":2,"name":"NumberOfTransactionSetsIncluded","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6},
+        {"position":3,"name":"NumberOfReceivedTransactionSets","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6},
+        {"position":4,"name":"NumberOfAcceptedTransactionSets","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6}
+      ]},
+
+    { "id": "SE", "description": "Transaction Set Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfIncludedSegments","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":10},
+        {"position":2,"name":"TransactionSetControlNumber","usage":"Mandatory","dataType":"AN","minLength":4,"maxLength":9}
+      ]},
+
+    { "id": "GE", "description": "Functional Group Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfTransactionSetsIncluded","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6},
+        {"position":2,"name":"GroupControlNumber","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":9}
+      ]},
+
+    { "id": "IEA", "description": "Interchange Control Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfIncludedFunctionalGroups","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":5},
+        {"position":2,"name":"InterchangeControlNumber","usage":"Mandatory","dataType":"N0","minLength":9,"maxLength":9}
+      ]}
+  ]
+}

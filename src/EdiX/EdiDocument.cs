@@ -124,7 +124,7 @@ public sealed class EdiDocument
             tx.TrailerSegment,
             newSegments,
             tx.Loops,
-            tx.SchemaKey
+            tx.DefinitionKey
         );
         
         // Rebuild document
@@ -157,7 +157,7 @@ public sealed class EdiDocument
             tx.TrailerSegment,
             newSegments,
             tx.Loops,
-            tx.SchemaKey
+            tx.DefinitionKey
         );
         
         // Rebuild document
@@ -243,7 +243,7 @@ public sealed class EdiDocument
     private static EdiTransaction RebuildTransaction(
         EdiTransaction tx, int segmentPosition, EdiSegment newSegment) =>
         new(tx.TransactionType, tx.HeaderSegment, tx.TrailerSegment,
-            tx.Segments.SetItem(segmentPosition, newSegment), tx.Loops, tx.SchemaKey);
+            tx.Segments.SetItem(segmentPosition, newSegment), tx.Loops, tx.DefinitionKey);
 
     private EdiDocument RebuildWithTransaction(SegmentAddress address, EdiTransaction newTx)
     {

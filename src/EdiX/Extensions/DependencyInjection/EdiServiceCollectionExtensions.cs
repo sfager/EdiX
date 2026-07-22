@@ -2,10 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
 
-using EdiX.Schema;
-using EdiX.Schema.Serialization;
-using EdiX.Schema.Storage.Azure;
-using EdiX.Schema.Storage.FileSystem;
+using EdiX.Definition;
+using EdiX.Definition.Serialization;
+using EdiX.Definition.Storage.Azure;
+using EdiX.Definition.Storage.FileSystem;
 using EdiX.Validation;
 
 namespace EdiX.Extensions.DependencyInjection;
@@ -37,11 +37,11 @@ public static class EdiServiceCollectionExtensions
             services.Configure<EdiOptions>(_ => { });
         }
 
-        // Register schema registry as singleton
+        // Register definition registry as singleton
         services.TryAddSingleton(sp =>
         {
             var options = sp.GetRequiredService<IOptions<EdiOptions>>();
-            return options.Value.SchemaRegistry;
+            return options.Value.DefinitionRegistry;
         });
 
         return services;
@@ -83,20 +83,20 @@ public static class EdiServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds a custom schema registry to the service collection.
+    /// Adds a custom definition registry to the service collection.
     /// </summary>
     /// <param name="services">The service collection.</param>
     /// <param name="configure">Configuration action to build the registry.</param>
     /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddEdiSchemaRegistry(
+    public static IServiceCollection AddEdiDefinitionRegistry(
         this IServiceCollection services,
-        Action<EdiSchemaRegistry> configure)
+        Action<EdiDefinitionRegistry> configure)
     {
         ArgumentNullException.ThrowIfNull(services);
         ArgumentNullException.ThrowIfNull(configure);
 
         // Start with default registry and apply configuration
-        var registry = EdiSchemaRegistry.Default;
+        var registry = EdiDefinitionRegistry.Default;
         configure(registry);
 
         services.TryAddSingleton(registry);
@@ -105,45 +105,45 @@ public static class EdiServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Adds a filesystem-backed schema store and registers it as <see cref="IEdiSchemaStore"/>.
+    /// Adds a filesystem-backed definition store and registers it as <see cref="IEdiDefinitionStore"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="configure">Optional configuration for filesystem schema store options.</param>
+    /// <param name="configure">Optional configuration for filesystem definition store options.</param>
     /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddEdiFileSystemSchemaStore(
+    public static IServiceCollection AddEdiFileSystemDefinitionStore(
         this IServiceCollection services,
-        Action<FileSystemSchemaStoreOptions>? configure = null)
+        Action<FileSystemDefinitionStoreOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var options = new FileSystemSchemaStoreOptions();
+        var options = new FileSystemDefinitionStoreOptions();
         configure?.Invoke(options);
 
         services.TryAddSingleton(options);
-        services.TryAddSingleton<FileSystemSchemaStore>();
-        services.TryAddSingleton<IEdiSchemaStore>(sp => sp.GetRequiredService<FileSystemSchemaStore>());
+        services.TryAddSingleton<FileSystemDefinitionStore>();
+        services.TryAddSingleton<IEdiDefinitionStore>(sp => sp.GetRequiredService<FileSystemDefinitionStore>());
 
         return services;
     }
 
     /// <summary>
-    /// Adds an Azure Blob Storage-backed schema store and registers it as <see cref="IEdiSchemaStore"/>.
+    /// Adds an Azure Blob Storage-backed definition store and registers it as <see cref="IEdiDefinitionStore"/>.
     /// </summary>
     /// <param name="services">The service collection.</param>
-    /// <param name="configure">Optional configuration for Azure blob schema store options.</param>
+    /// <param name="configure">Optional configuration for Azure blob definition store options.</param>
     /// <returns>The service collection for chaining.</returns>
-    public static IServiceCollection AddEdiAzureBlobSchemaStore(
+    public static IServiceCollection AddEdiAzureBlobDefinitionStore(
         this IServiceCollection services,
-        Action<AzureBlobSchemaStoreOptions>? configure = null)
+        Action<AzureBlobDefinitionStoreOptions>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        var options = new AzureBlobSchemaStoreOptions();
+        var options = new AzureBlobDefinitionStoreOptions();
         configure?.Invoke(options);
 
         services.TryAddSingleton(options);
-        services.TryAddSingleton<AzureBlobSchemaStore>();
-        services.TryAddSingleton<IEdiSchemaStore>(sp => sp.GetRequiredService<AzureBlobSchemaStore>());
+        services.TryAddSingleton<AzureBlobDefinitionStore>();
+        services.TryAddSingleton<IEdiDefinitionStore>(sp => sp.GetRequiredService<AzureBlobDefinitionStore>());
 
         return services;
     }

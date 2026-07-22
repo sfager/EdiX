@@ -1,6 +1,6 @@
 # EdiX
 
-EdiX is a .NET 8 library for parsing, generating, and validating **X12** and **EDIFACT** EDI documents. It features an immutable document object model, a flexible schema registry, pluggable storage backends (local filesystem and Azure Blob Storage), and first-class dependency injection support.
+EdiX is a .NET 8 library for parsing, generating, and validating **X12** and **EDIFACT** EDI documents. It features an immutable document object model, a flexible definition registry, pluggable storage backends (local filesystem and Azure Blob Storage), and first-class dependency injection support.
 
 > **For Educational Purposes.**
 
@@ -14,7 +14,7 @@ EdiX is a .NET 8 library for parsing, generating, and validating **X12** and **E
 - [Generating EDI Documents](#generating-edi-documents)
 - [Editing Documents](#editing-documents)
 - [Validating Documents](#validating-documents)
-- [Schema Serialization](#schema-serialization)
+- [Definition Serialization](#schema-serialization)
   - [Saving and Loading via the Local Filesystem](#saving-and-loading-via-the-local-filesystem)
   - [Saving and Loading via Azure Blob Storage](#saving-and-loading-via-azure-blob-storage)
 - [Dependency Injection Extensions](#dependency-injection-extensions)
@@ -28,8 +28,8 @@ EdiX is a .NET 8 library for parsing, generating, and validating **X12** and **E
 - **Generation** — fluent builder API for constructing interchange, functional group, and transaction segments from scratch.
 - **Editing** — immutable surgical edits (edit/insert/remove segments) that leave the original document unchanged.
 - **Validation** — layered validation (syntactic, structural, semantic) with pluggable custom rules.
-- **Schema registry** — built-in schemas for common X12 and EDIFACT transaction sets; extensible with custom schemas.
-- **Schema storage** — save/load schemas as JSON to a local filesystem or Azure Blob Storage via `IEdiSchemaStore`.
+- **Definition registry** — built-in definitions for common X12 and EDIFACT transaction sets; extensible with custom definitions.
+- **Schema storage** — save/load definitions as JSON to a local filesystem or Azure Blob Storage via `IEdiDefinitionStore`.
 - **Dependency injection** — extension methods for `IServiceCollection` to wire up all services with minimal boilerplate.
 
 ---
@@ -169,7 +169,7 @@ using EdiX.Validation;
 var validator = EdiValidator.Create(new EdiValidatorOptions
 {
     Layers = EdiValidationLayer.Syntactic | EdiValidationLayer.Structural,
-    SchemaRegistry = EdiSchemaRegistry.Default
+    DefinitionRegistry = EdiDefinitionRegistry.Default
 });
 
 EdiValidationResult result = validator.Validate(doc);
@@ -183,85 +183,85 @@ if (!result.IsValid)
 // Async variant
 EdiValidationResult result = await validator.ValidateAsync(doc);
 
-// Validate a single transaction against a specific schema
-var schemaKey = EdiSchemaKey.ForX12("850", "004010");
+// Validate a single transaction against a specific definition
+var schemaKey = EdiDefinitionKey.ForX12("850", "004010");
 EdiValidationResult txResult = validator.ValidateTransaction(transaction, schemaKey);
 ```
 
 ---
 
-## Schema Serialization
+## Definition Serialization
 
-Schemas are serialized to/from JSON using `EdiSchemaSerializer`. The path convention is:
+Definitions are serialized to/from JSON using `EdiDefinitionSerializer`. The path convention is:
 
 ```
-{root}/edi-schemas/{Dialect}/{Version}/{TransactionType}.json
+{root}/edi-definitions/{Dialect}/{Version}/{TransactionType}.json
 ```
 
-For example, X12 850 v004010 resolves to `edi-schemas/X12/004010/850.json`.
+For example, X12 850 v004010 resolves to `edi-definitions/X12/004010/850.json`.
 
 ### Saving and Loading via the Local Filesystem
 
 ```csharp
-using EdiX.Schema;
-using EdiX.Schema.Serialization;
-using EdiX.Schema.Storage.FileSystem;
+using EdiX.Definition;
+using EdiX.Definition.Serialization;
+using EdiX.Definition.Storage.FileSystem;
 
-var schema = EdiSchemaRegistry.Default.GetSchema(EdiSchemaKey.ForX12("850", "004010"))!;
+var schema = EdiDefinitionRegistry.Default.GetDefinition(EdiDefinitionKey.ForX12("850", "004010"))!;
 
 // --- Save ---
-var store = new FileSystemSchemaStore(new FileSystemSchemaStoreOptions
+var store = new FileSystemDefinitionStore(new FileSystemDefinitionStoreOptions
 {
     RootPath = "/var/edi"
-    // Saves to: /var/edi/edi-schemas/X12/004010/850.json
+    // Saves to: /var/edi/edi-definitions/X12/004010/850.json
 });
 
-var relativePath = EdiSchemaPath.ForKey(schema.Key);
+var relativePath = EdiDefinitionPath.ForKey(schema.Key);
 var fullPath = Path.Combine("/var/edi", relativePath);
 Directory.CreateDirectory(Path.GetDirectoryName(fullPath)!);
-await File.WriteAllTextAsync(fullPath, EdiSchemaSerializer.Serialize(schema));
+await File.WriteAllTextAsync(fullPath, EdiDefinitionSerializer.Serialize(schema));
 
-// --- Load a single schema ---
-EdiTransactionSchema? loaded = await store.LoadAsync(EdiSchemaKey.ForX12("850", "004010"));
+// --- Load a single definition ---
+EdiTransactionDefinition? loaded = await store.LoadAsync(EdiDefinitionKey.ForX12("850", "004010"));
 
-// --- Load all schemas under the root ---
-IReadOnlyList<EdiTransactionSchema> all = await store.LoadAllAsync();
+// --- Load all definitions under the root ---
+IReadOnlyList<EdiTransactionDefinition> all = await store.LoadAllAsync();
 ```
 
 ### Saving and Loading via Azure Blob Storage
 
 ```csharp
 using Azure.Storage.Blobs;
-using EdiX.Schema.Serialization;
-using EdiX.Schema.Storage.Azure;
+using EdiX.Definition.Serialization;
+using EdiX.Definition.Storage.Azure;
 
 var connectionString = Environment.GetEnvironmentVariable("EDIX_AZURE_STORAGE_CONNECTION_STRING");
-var containerName = "edi-schemas";
+var containerName = "edi-definitions";
 
 // --- Save ---
 var containerClient = new BlobContainerClient(connectionString, containerName);
 await containerClient.CreateIfNotExistsAsync();
 
-var schema = EdiSchemaRegistry.Default.GetSchema(EdiSchemaKey.ForX12("850", "004010"))!;
-var blobPath = EdiSchemaPath.ForKey(schema.Key);       // "edi-schemas/X12/004010/850.json"
+var schema = EdiDefinitionRegistry.Default.GetDefinition(EdiDefinitionKey.ForX12("850", "004010"))!;
+var blobPath = EdiDefinitionPath.ForKey(schema.Key);       // "edi-definitions/X12/004010/850.json"
 var blobClient = containerClient.GetBlobClient(blobPath);
-var json = EdiSchemaSerializer.Serialize(schema);
+var json = EdiDefinitionSerializer.Serialize(schema);
 
 using var stream = new MemoryStream(Encoding.UTF8.GetBytes(json));
 await blobClient.UploadAsync(stream, overwrite: true);
 
-// --- Load a single schema ---
-var store = new AzureBlobSchemaStore(new AzureBlobSchemaStoreOptions
+// --- Load a single definition ---
+var store = new AzureBlobDefinitionStore(new AzureBlobDefinitionStoreOptions
 {
     ConnectionString = connectionString,
     ContainerName = containerName,
-    SchemaPrefix = "edi-schemas"
+    DefinitionPrefix = "edi-definitions"
 });
 
-EdiTransactionSchema? loaded = await store.LoadAsync(EdiSchemaKey.ForX12("850", "004010"));
+EdiTransactionDefinition? loaded = await store.LoadAsync(EdiDefinitionKey.ForX12("850", "004010"));
 
-// --- Load all schemas in the container ---
-IReadOnlyList<EdiTransactionSchema> all = await store.LoadAllAsync();
+// --- Load all definitions in the container ---
+IReadOnlyList<EdiTransactionDefinition> all = await store.LoadAllAsync();
 ```
 
 **Managed identity / passwordless authentication:**
@@ -269,11 +269,11 @@ IReadOnlyList<EdiTransactionSchema> all = await store.LoadAllAsync();
 ```csharp
 using Azure.Identity;
 
-var store = new AzureBlobSchemaStore(new AzureBlobSchemaStoreOptions
+var store = new AzureBlobDefinitionStore(new AzureBlobDefinitionStoreOptions
 {
     ServiceUri = new Uri("https://<account>.blob.core.windows.net"),
     Credential  = new DefaultAzureCredential(),
-    ContainerName = "edi-schemas"
+    ContainerName = "edi-definitions"
 });
 ```
 
@@ -288,7 +288,7 @@ EdiX ships `IServiceCollection` extension methods in the `EdiX.Extensions.Depend
 ```csharp
 services.AddEdi(options =>
 {
-    options.SchemaRegistry = EdiSchemaRegistry.Default;
+    options.DefinitionRegistry = EdiDefinitionRegistry.Default;
 });
 ```
 
@@ -302,43 +302,43 @@ services.AddEdiValidation(options =>
 });
 ```
 
-### Register a custom schema registry
+### Register a custom definition registry
 
 ```csharp
-services.AddEdiSchemaRegistry(registry =>
+services.AddEdiDefinitionRegistry(registry =>
 {
-    registry.Register(MyCustomSchemas.X12_810);
+    registry.Register(MyCustomDefinitions.X12_810);
 });
 ```
 
-### Register the filesystem schema store
+### Register the filesystem definition store
 
 ```csharp
-services.AddEdiFileSystemSchemaStore(options =>
+services.AddEdiFileSystemDefinitionStore(options =>
 {
     options.RootPath = "/var/edi";
 });
 
-// Resolves as IEdiSchemaStore
+// Resolves as IEdiDefinitionStore
 ```
 
-### Register the Azure Blob Storage schema store
+### Register the Azure Blob Storage definition store
 
 ```csharp
 // Connection string
-services.AddEdiAzureBlobSchemaStore(options =>
+services.AddEdiAzureBlobDefinitionStore(options =>
 {
     options.ConnectionString = configuration["AzureStorage:ConnectionString"];
-    options.ContainerName    = "edi-schemas";
-    options.SchemaPrefix     = "edi-schemas";
+    options.ContainerName    = "edi-definitions";
+    options.DefinitionPrefix     = "edi-definitions";
 });
 
 // Managed identity
-services.AddEdiAzureBlobSchemaStore(options =>
+services.AddEdiAzureBlobDefinitionStore(options =>
 {
     options.ServiceUri  = new Uri("https://<account>.blob.core.windows.net");
     options.Credential  = new DefaultAzureCredential();
-    options.ContainerName = "edi-schemas";
+    options.ContainerName = "edi-definitions";
 });
 ```
 
@@ -353,10 +353,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services
     .AddEdi()
     .AddEdiValidation(opt => opt.Layers = EdiValidationLayer.Syntactic | EdiValidationLayer.Structural)
-    .AddEdiAzureBlobSchemaStore(opt =>
+    .AddEdiAzureBlobDefinitionStore(opt =>
     {
         opt.ConnectionString = builder.Configuration["AzureStorage:ConnectionString"];
-        opt.ContainerName    = "edi-schemas";
+        opt.ContainerName    = "edi-definitions";
     });
 
 var app = builder.Build();
@@ -365,7 +365,7 @@ var app = builder.Build();
 Inject into your services:
 
 ```csharp
-public class EdiService(EdiValidator validator, IEdiSchemaStore schemaStore)
+public class EdiService(EdiValidator validator, IEdiDefinitionStore definitionStore)
 {
     public async Task ProcessAsync(string ediText)
     {
@@ -398,7 +398,7 @@ export EDIX_AZURE_STORAGE_CONNECTION_STRING="DefaultEndpointsProtocol=https;Acco
 dotnet test tests/EdiX.Tests/EdiX.Tests.csproj
 ```
 
-If the environment variable is not set, Azure-backed schema store tests are automatically skipped with `Assert.Ignore`.
+If the environment variable is not set, Azure-backed definition store tests are automatically skipped with `Assert.Ignore`.
 
 Start Azurite locally with:
 

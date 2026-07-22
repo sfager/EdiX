@@ -199,23 +199,23 @@ internal static class X12Parser
 
         pos = seIndex + 1;  // Move past SE
 
-        // Resolve schema and materialize loops
-        Schema.EdiSchemaKey? schemaKey = null;
-        Schema.EdiTransactionSchema? schema = null;
+        // Resolve definition and materialize loops
+        Definition.EdiDefinitionKey? definitionKey = null;
+        Definition.EdiTransactionDefinition? definition = null;
         EdiLoopCollection? loops = null;
 
-        if (options.SchemaRegistry is Schema.EdiSchemaRegistry registry && !string.IsNullOrEmpty(gsVersion) && gsVersion.Length >= 6)
+        if (options.DefinitionRegistry is Definition.EdiDefinitionRegistry registry && !string.IsNullOrEmpty(gsVersion) && gsVersion.Length >= 6)
         {
             // X12 version format: 004010 → version=004, release=010
             var version = gsVersion.Substring(0, 3);
             var release = gsVersion.Substring(3, 3);
             
-            schemaKey = Schema.EdiSchemaKey.ForX12(transactionType, version, release);
-            schema = registry.GetSchema(schemaKey.Value);
+            definitionKey = Definition.EdiDefinitionKey.ForX12(transactionType, version, release);
+            definition = registry.GetDefinition(definitionKey.Value);
             
-            if (schema != null)
+            if (definition != null)
             {
-                loops = LoopMaterializer.Materialize(bodySegments.ToImmutableArray(), schema);
+                loops = LoopMaterializer.Materialize(bodySegments.ToImmutableArray(), definition);
             }
         }
 
@@ -225,7 +225,7 @@ internal static class X12Parser
             seSegment,
             bodySegments.ToImmutableArray(),
             loops,
-            schemaKey);
+            definitionKey);
     }
 
     private static EdiSegment ParseSegment(string segmentText, EdiDelimiters delimiters, int position)

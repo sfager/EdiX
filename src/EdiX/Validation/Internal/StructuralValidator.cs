@@ -1,4 +1,4 @@
-using EdiX.Schema;
+using EdiX.Definition;
 
 namespace EdiX.Validation.Internal;
 
@@ -9,32 +9,32 @@ internal static class StructuralValidator
 {
     public static IEnumerable<EdiValidationError> Validate(
         EdiDocument document,
-        EdiSchemaRegistry registry)
+        EdiDefinitionRegistry registry)
     {
-        var schemaKey = document.Interchange.Transactions.FirstOrDefault()?.SchemaKey 
-                     ?? document.Interchange.Groups.FirstOrDefault()?.Transactions.FirstOrDefault()?.SchemaKey;
+        var definitionKey = document.Interchange.Transactions.FirstOrDefault()?.DefinitionKey 
+                     ?? document.Interchange.Groups.FirstOrDefault()?.Transactions.FirstOrDefault()?.DefinitionKey;
         
-        // SCHEMA-001: No schema registered - skip structural validation with warning
-        if (schemaKey == null)
+        // DEFINITION-001: No definition registered - skip structural validation with warning
+        if (definitionKey == null)
         {
             yield return new EdiValidationError(
                 EdiValidationLayer.Structural,
                 EdiValidationSeverity.Warning,
-                "SCHEMA-001",
-                "No schema registered - structural validation skipped",
+                "DEFINITION-001",
+                "No definition registered - structural validation skipped",
                 new EdiPosition { SegmentIndex = 0 },
                 segmentId: document.Interchange.HeaderSegment.Id);
             yield break;
         }
 
-        var schema = registry.GetSchema((EdiSchemaKey)schemaKey);
-        if (schema == null)
+        var definition = registry.GetDefinition((EdiDefinitionKey)definitionKey);
+        if (definition == null)
         {
             yield return new EdiValidationError(
                 EdiValidationLayer.Structural,
                 EdiValidationSeverity.Warning,
-                "SCHEMA-001",
-                "No schema registered - structural validation skipped",
+                "DEFINITION-002",
+                "No definition registered - structural validation skipped",
                 new EdiPosition { SegmentIndex = 0 },
                 segmentId: document.Interchange.HeaderSegment.Id);
             yield break;
@@ -45,7 +45,7 @@ internal static class StructuralValidator
         {
             foreach (var transaction in group.Transactions)
             {
-                foreach (var error in ValidateTransaction(transaction, schema))
+                foreach (var error in ValidateTransaction(transaction, definition))
                     yield return error;
             }
         }
@@ -53,32 +53,32 @@ internal static class StructuralValidator
         // Validate ungrouped transactions (EDIFACT)
         foreach (var transaction in document.Interchange.Transactions)
         {
-            foreach (var error in ValidateTransaction(transaction, schema))
+            foreach (var error in ValidateTransaction(transaction, definition))
                 yield return error;
         }
     }
 
     private static IEnumerable<EdiValidationError> ValidateTransaction(
         EdiTransaction transaction,
-        EdiTransactionSchema schema)
+        EdiTransactionDefinition definition)
     {
         var presentSegments = new HashSet<string>(
             transaction.Segments.Select(s => s.Id),
             StringComparer.OrdinalIgnoreCase);
 
         // Check mandatory segments
-        foreach (var segmentSchema in schema.Segments)
+        foreach (var segmentDefinition in definition.Segments)
         {
-            if (segmentSchema.Usage == EdiUsage.Mandatory && !presentSegments.Contains(segmentSchema.Id))
+            if (segmentDefinition.Usage == EdiUsage.Mandatory && !presentSegments.Contains(segmentDefinition.Id))
             {
                 // SCHEMA-002: Mandatory segment absent
                 yield return new EdiValidationError(
                     EdiValidationLayer.Structural,
                     EdiValidationSeverity.Error,
-                    "SCHEMA-002",
-                    $"Mandatory segment '{segmentSchema.Id}' is missing",
+                    "DEFINITION-002",
+                    $"Mandatory segment '{segmentDefinition.Id}' is missing",
                     new EdiPosition { SegmentIndex = 0 },
-                    segmentId: segmentSchema.Id);
+                    segmentId: segmentDefinition.Id);
             }
         }
 

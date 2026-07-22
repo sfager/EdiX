@@ -1,5 +1,5 @@
 using EdiX.Parsing;
-using EdiX.Schema;
+using EdiX.Definition;
 
 namespace EdiX.Extensions.DependencyInjection;
 
@@ -14,8 +14,8 @@ public sealed class EdiOptions
     public EdiParseOptions ParseOptions { get; set; } = new();
 
     /// <summary>
-    /// Gets or sets the schema registry to use.
-    /// Defaults to EdiSchemaRegistry.Default which includes built-in schemas.
+    /// Gets or sets the definition registry to use.
+    /// Defaults to EdiDefinitionRegistry.Default which includes built-in definitions.
     /// </summary>
-    public EdiSchemaRegistry SchemaRegistry { get; set; } = EdiSchemaRegistry.Default;
+    public EdiDefinitionRegistry DefinitionRegistry { get; set; } = EdiDefinitionRegistry.Default;
 }

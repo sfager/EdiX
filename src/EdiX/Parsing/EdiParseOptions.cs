@@ -13,9 +13,9 @@ public sealed class EdiParseOptions
     public EdiParseMode Mode { get; init; } = EdiParseMode.Lenient;
     
     /// <summary>
-    /// Gets the schema registry for validation and loop materialization.
+    /// Gets the definition registry for validation and loop materialization.
     /// </summary>
-    public object? SchemaRegistry { get; init; }  // Will be EdiSchemaRegistry in integrated version
+    public object? DefinitionRegistry { get; init; }  // Will be EdiDefinitionRegistry in integrated version
     
     /// <summary>
     /// Gets a hint about the expected EDI dialect.

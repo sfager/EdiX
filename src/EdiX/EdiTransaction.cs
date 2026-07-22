@@ -14,8 +14,8 @@ public sealed class EdiTransaction
     /// </summary>
     public string TransactionType { get; }
 
-    /// <summary>The schema key resolved during parsing. <see langword="null"/> when no schema was matched.</summary>
-    public object? SchemaKey { get; }  // typed as object? until Phase 2 adds EdiSchemaKey
+    /// <summary>The definition key resolved during parsing. <see langword="null"/> when no definition was matched.</summary>
+    public object? DefinitionKey { get; }  // typed as object? until Phase 2 adds EdiDefinitionKey
 
     /// <summary>The raw envelope header segment (X12 ST, EDIFACT UNH).</summary>
     public EdiSegment HeaderSegment { get; }
@@ -68,7 +68,7 @@ public sealed class EdiTransaction
         EdiSegment trailerSegment,
         ImmutableArray<EdiSegment> segments,
         EdiLoopCollection? loops,
-        object? schemaKey = null)
+        object? definitionKey = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(transactionType);
         ArgumentNullException.ThrowIfNull(headerSegment);
@@ -78,7 +78,7 @@ public sealed class EdiTransaction
         TrailerSegment  = trailerSegment;
         Segments        = segments;
         Loops           = loops;
-        SchemaKey       = schemaKey;
+        DefinitionKey   = definitionKey;
     }
 
     /// <inheritdoc/>

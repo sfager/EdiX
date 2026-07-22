@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using System.Text;
-using EdiX.Schema;
+using EdiX.Definition;
 
 namespace EdiX.Parsing.Internal;
 
@@ -258,12 +258,12 @@ internal static class EdifactParser
 
         pos = untIndex + 1;  // Move past UNT
 
-        // Resolve schema and materialize loops
-        EdiSchemaKey? schemaKey = null;
-        EdiTransactionSchema? schema = null;
+        // Resolve definition and materialize loops
+        EdiDefinitionKey? definitionKey = null;
+        EdiTransactionDefinition? definition = null;
         EdiLoopCollection? loops = null;
 
-        if (options.SchemaRegistry is EdiSchemaRegistry registry && !string.IsNullOrEmpty(version))
+        if (options.DefinitionRegistry is EdiDefinitionRegistry registry && !string.IsNullOrEmpty(version))
         {
             // EDIFACT version format from UNH02: D:96A → version=D, release=96A
             var versionParts = version.Split(':');
@@ -275,12 +275,12 @@ internal static class EdifactParser
                 // UNH02-4 is controlling agency (default UN if not present)
                 var controllingAgency = messageIdentifier.Component(4).Value ?? "UN";
                 
-                schemaKey = EdiSchemaKey.ForEdifact(transactionType, versionCode, releaseCode, controllingAgency);
-                schema = registry.GetSchema(schemaKey.Value);
+                definitionKey = EdiDefinitionKey.ForEdifact(transactionType, versionCode, releaseCode, controllingAgency);
+                definition = registry.GetDefinition(definitionKey.Value);
                 
-                if (schema != null)
+                if (definition != null)
                 {
-                    loops = LoopMaterializer.Materialize(bodySegments.ToImmutableArray(), schema);
+                    loops = LoopMaterializer.Materialize(bodySegments.ToImmutableArray(), definition);
                 }
             }
         }
@@ -291,7 +291,7 @@ internal static class EdifactParser
             untSegment,
             bodySegments.ToImmutableArray(),
             loops,
-            schemaKey);
+            definitionKey);
     }
 
     private static EdiSegment ParseSegment(string segmentText, EdiDelimiters delimiters, int position)

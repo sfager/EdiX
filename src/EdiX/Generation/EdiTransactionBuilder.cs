@@ -105,7 +105,7 @@ public sealed class EdiTransactionBuilder
             trailer,
             _segments.ToImmutableArray(),
             new EdiLoopCollection(_loops.ToImmutableArray()),
-            null  // SchemaKey
+            null  // definitionKey
         );
     }
 }

@@ -1,4 +1,4 @@
-using EdiX.Schema;
+using EdiX.Definition;
 
 namespace EdiX.Validation;
 
@@ -13,9 +13,9 @@ public sealed class EdiValidatorOptions
     public EdiValidationLayer Layers { get; init; } = EdiValidationLayer.All;
 
     /// <summary>
-    /// Gets or sets the schema registry for structural validation.
+    /// Gets or sets the definition registry for structural validation.
     /// </summary>
-    public EdiSchemaRegistry? SchemaRegistry { get; init; }
+    public EdiDefinitionRegistry? DefinitionRegistry { get; init; }
 
     /// <summary>
     /// Gets or sets custom validation rules to apply.
@@ -28,7 +28,7 @@ public sealed class EdiValidatorOptions
     public int MaxErrors { get; init; } = 100;
 
     /// <summary>
-    /// Gets or sets how to handle missing schemas. Default is Warning.
+    /// Gets or sets how to handle missing definitions. Default is Warning.
     /// </summary>
-    public EdiValidationSeverity MissingSchemaHandling { get; init; } = EdiValidationSeverity.Warning;
+    public EdiValidationSeverity MissingDefinitionHandling { get; init; } = EdiValidationSeverity.Warning;
 }

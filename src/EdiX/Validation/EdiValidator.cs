@@ -1,4 +1,4 @@
-using EdiX.Schema;
+using EdiX.Definition;
 using System.Collections.Concurrent;
 
 namespace EdiX.Validation;
@@ -10,13 +10,13 @@ namespace EdiX.Validation;
 public sealed class EdiValidator
 {
     private readonly EdiValidatorOptions _options;
-    private readonly EdiSchemaRegistry _registry;
+    private readonly EdiDefinitionRegistry _registry;
     private readonly ConcurrentBag<IEdiValidationRule> _customRules;
 
     private EdiValidator(EdiValidatorOptions options)
     {
         _options = options;
-        _registry = options.SchemaRegistry ?? new EdiSchemaRegistry();
+        _registry = options.DefinitionRegistry ?? new EdiDefinitionRegistry();
         _customRules = new ConcurrentBag<IEdiValidationRule>(options.Rules ?? Array.Empty<IEdiValidationRule>());
     }
 
@@ -58,11 +58,11 @@ public sealed class EdiValidator
         if (_options.Layers.HasFlag(EdiValidationLayer.Semantic))
         {
             // Get schema key from first transaction for context
-            var schemaKey = document.Interchange.Transactions.FirstOrDefault()?.SchemaKey 
-                         ?? document.Interchange.Groups.FirstOrDefault()?.Transactions.FirstOrDefault()?.SchemaKey;
+            var definitionKey = document.Interchange.Transactions.FirstOrDefault()?.DefinitionKey 
+                         ?? document.Interchange.Groups.FirstOrDefault()?.Transactions.FirstOrDefault()?.DefinitionKey;
 
             var context = new EdiValidationContext(
-                (EdiSchemaKey?)schemaKey,
+                (EdiDefinitionKey?)definitionKey,
                 document.Interchange,
                 null);
 
@@ -123,42 +123,42 @@ public sealed class EdiValidator
     }
 
     /// <summary>
-    /// Validates a single transaction against a schema.
+    /// Validates a single transaction against a definition.
     /// </summary>
     /// <param name="transaction">Transaction to validate.</param>
-    /// <param name="schemaKey">Schema key for structural validation.</param>
+    /// <param name="definitionKey">Schema key for structural validation.</param>
     /// <returns>Validation result.</returns>
     public EdiValidationResult ValidateTransaction(
         EdiTransaction transaction,
-        EdiSchemaKey schemaKey)
+        EdiDefinitionKey definitionKey)
     {
         ArgumentNullException.ThrowIfNull(transaction);
-        ArgumentNullException.ThrowIfNull(schemaKey);
+        ArgumentNullException.ThrowIfNull(definitionKey);
 
         var errors = new List<EdiValidationError>();
 
         // Structural validation only for single transaction
         if (_options.Layers.HasFlag(EdiValidationLayer.Structural))
         {
-            var schemaResult = _registry.GetSchema(schemaKey);
+            var schemaResult = _registry.GetDefinition(definitionKey);
             if (schemaResult != null)
             {
-                var schema = schemaResult;
+                var definition = schemaResult;
                 var presentSegments = new HashSet<string>(
                     transaction.Segments.Select(s => s.Id),
                     StringComparer.OrdinalIgnoreCase);
 
-                foreach (var segmentSchema in schema.Segments)
+                foreach (var segmentDefinition in definition.Segments)
                 {
-                    if (segmentSchema.Usage == EdiUsage.Mandatory && !presentSegments.Contains(segmentSchema.Id))
+                    if (segmentDefinition.Usage == EdiUsage.Mandatory && !presentSegments.Contains(segmentDefinition.Id))
                     {
                         errors.Add(new EdiValidationError(
                             EdiValidationLayer.Structural,
                             EdiValidationSeverity.Error,
-                            "SCHEMA-002",
-                            $"Mandatory segment '{segmentSchema.Id}' is missing",
+                            "DEFINITION-002",
+                            $"Mandatory segment '{segmentDefinition.Id}' is missing",
                             new EdiPosition { SegmentIndex = 0 },
-                            segmentId: segmentSchema.Id));
+                            segmentId: segmentDefinition.Id));
                     }
                 }
             }
@@ -168,34 +168,34 @@ public sealed class EdiValidator
     }
 
     /// <summary>
-    /// Validates a single segment against a schema.
+    /// Validates a single segment against a definition.
     /// </summary>
     /// <param name="segment">Segment to validate.</param>
-    /// <param name="schema">Segment schema for validation.</param>
+    /// <param name="definition">Segment definition for validation.</param>
     /// <returns>Validation result.</returns>
     public EdiValidationResult ValidateSegment(
         EdiSegment segment,
-        EdiSegmentSchema schema)
+        EdiSegmentDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(segment);
-        ArgumentNullException.ThrowIfNull(schema);
+        ArgumentNullException.ThrowIfNull(definition);
 
         var errors = new List<EdiValidationError>();
 
         // Validate segment ID matches
-        if (!segment.Id.Equals(schema.Id, StringComparison.OrdinalIgnoreCase))
+        if (!segment.Id.Equals(definition.Id, StringComparison.OrdinalIgnoreCase))
         {
             errors.Add(new EdiValidationError(
                 EdiValidationLayer.Structural,
                 EdiValidationSeverity.Error,
                 "SEG-001",
-                $"Segment ID mismatch: expected '{schema.Id}', got '{segment.Id}'",
+                $"Segment ID mismatch: expected '{definition.Id}', got '{segment.Id}'",
                 new EdiPosition { SegmentIndex = segment.Position },
                 segmentId: segment.Id));
         }
 
         // Validate element count
-        if (segment.Elements.Length < schema.Elements.Length)
+        if (segment.Elements.Length < definition.Elements.Length)
         {
             errors.Add(new EdiValidationError(
                 EdiValidationLayer.Structural,

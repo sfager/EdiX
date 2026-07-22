@@ -1,5 +1,5 @@
 using System.Collections.Immutable;
-using EdiX.Schema;
+using EdiX.Definition;
 
 namespace EdiX.Parsing.Internal;
 
@@ -9,19 +9,19 @@ namespace EdiX.Parsing.Internal;
 internal static class LoopMaterializer
 {
     /// <summary>
-    /// Materializes loops from a flat segment list using the provided schema.
+    /// Materializes loops from a flat segment list using the provided definition.
     /// </summary>
     /// <param name="segments">The flat list of transaction body segments (excluding ST/SE or UNH/UNT).</param>
-    /// <param name="schema">The transaction schema defining loop structure.</param>
-    /// <returns>The materialized loop collection, or null if schema is null.</returns>
+    /// <param name="definition">The transaction definition defining loop structure.</param>
+    /// <returns>The materialized loop collection, or null if definition is null.</returns>
     internal static EdiLoopCollection? Materialize(
         ImmutableArray<EdiSegment> segments,
-        EdiTransactionSchema? schema)
+        EdiTransactionDefinition? definition)
     {
-        if (schema == null || schema.Loops.Length == 0)
+        if (definition == null || definition.Loops.Length == 0)
             return null;
 
-        var loops = MaterializeLoops(segments, schema.Loops, 0, segments.Length);
+        var loops = MaterializeLoops(segments, definition.Loops, 0, segments.Length);
         return new EdiLoopCollection(loops);
     }
 
@@ -30,11 +30,11 @@ internal static class LoopMaterializer
     /// </summary>
     private static ImmutableArray<EdiLoop> MaterializeLoops(
         ImmutableArray<EdiSegment> segments,
-        ImmutableArray<EdiLoopSchema> loopSchemas,
+        ImmutableArray<EdiLoopDefinition> loopDefinitions,
         int startIndex,
         int endIndex)
     {
-        if (loopSchemas.Length == 0 || startIndex >= endIndex)
+        if (loopDefinitions.Length == 0 || startIndex >= endIndex)
             return ImmutableArray<EdiLoop>.Empty;
 
         var loops = ImmutableArray.CreateBuilder<EdiLoop>();
@@ -42,18 +42,18 @@ internal static class LoopMaterializer
 
         while (currentIndex < endIndex)
         {
-            // Find which loop schema (if any) matches the current segment
-            EdiLoopSchema? matchedSchema = null;
-            foreach (var loopSchema in loopSchemas)
+            // Find which loop definition (if any) matches the current segment
+            EdiLoopDefinition? matchedDefinition = null;
+            foreach (var loopDefinition in loopDefinitions)
             {
-                if (segments[currentIndex].Id == loopSchema.TriggerSegmentId)
+                if (segments[currentIndex].Id == loopDefinition.TriggerSegmentId)
                 {
-                    matchedSchema = loopSchema;
+                    matchedDefinition = loopDefinition;
                     break;
                 }
             }
 
-            if (matchedSchema == null)
+            if (matchedDefinition == null)
             {
                 // Segment doesn't trigger any loop - skip it
                 currentIndex++;
@@ -67,21 +67,21 @@ internal static class LoopMaterializer
             // Continue collecting segments until we hit:
             // 1. Another trigger for this loop (new iteration)
             // 2. A trigger for a different loop at this level
-            // 3. A segment not in this loop's schema
+            // 3. A segment not in this loop's definition
             // 4. End of segment range
             while (currentIndex < endIndex)
             {
                 var currentSegId = segments[currentIndex].Id;
 
                 // Check if this segment triggers a new iteration of the same loop
-                if (currentSegId == matchedSchema.TriggerSegmentId)
+                if (currentSegId == matchedDefinition.TriggerSegmentId)
                     break;
 
                 // Check if this segment triggers a different loop at this level
                 bool triggersOtherLoop = false;
-                foreach (var otherSchema in loopSchemas)
+                foreach (var otherDefinition in loopDefinitions)
                 {
-                    if (otherSchema != matchedSchema && currentSegId == otherSchema.TriggerSegmentId)
+                    if (otherDefinition != matchedDefinition && currentSegId == otherDefinition.TriggerSegmentId)
                     {
                         triggersOtherLoop = true;
                         break;
@@ -91,7 +91,7 @@ internal static class LoopMaterializer
                     break;
 
                 // Check if this segment is in the loop's allowed segment list
-                if (!matchedSchema.SegmentIds.Contains(currentSegId))
+                if (!matchedDefinition.SegmentIds.Contains(currentSegId))
                     break;
 
                 currentIndex++;
@@ -103,11 +103,11 @@ internal static class LoopMaterializer
 
             // Materialize child loops
             var childLoops = EdiLoopCollection.Empty;
-            if (matchedSchema.ChildLoops.Length > 0)
+            if (matchedDefinition.ChildLoops.Length > 0)
             {
                 var childLoopList = MaterializeLoops(
                     loopSegments,
-                    matchedSchema.ChildLoops,
+                    matchedDefinition.ChildLoops,
                     0,
                     loopSegments.Length);
                 
@@ -116,10 +116,10 @@ internal static class LoopMaterializer
             }
 
             // Calculate iteration number (1-based)
-            int iteration = loops.Count(l => l.LoopId == matchedSchema.LoopId) + 1;
+            int iteration = loops.Count(l => l.LoopId == matchedDefinition.LoopId) + 1;
 
             loops.Add(new EdiLoop(
-                matchedSchema.LoopId,
+                matchedDefinition.LoopId,
                 iteration,
                 loopSegments,
                 childLoops));

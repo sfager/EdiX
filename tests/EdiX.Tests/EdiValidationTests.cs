@@ -1,6 +1,6 @@
 using System.Collections.Immutable;
 using EdiX.Parsing;
-using EdiX.Schema;
+using EdiX.Definition;
 using EdiX.Validation;
 
 namespace EdiX.Tests;
@@ -93,7 +93,7 @@ public class EdiValidationTests
     }
 
     [Test]
-    public void TestValidate_WhenNoSchemaRegistered_ReturnsSchema001WarningAndStaysValid()
+    public void TestValidate_WhenNoDefinitionRegistered_ReturnsDefinition001WarningAndStaysValid()
     {
         // Arrange
         var document = EdiDocument.Parse(ValidX12);
@@ -102,31 +102,31 @@ public class EdiValidationTests
         var result = EdiValidator.Create(new EdiValidatorOptions()).Validate(document);
 
         // Assert
-        Assert.That(result.Warnings.Any(e => e.Code == "SCHEMA-001"), Is.True);
+        Assert.That(result.Warnings.Any(e => e.Code == "DEFINITION-001"), Is.True);
         Assert.That(result.IsValid, Is.True);
     }
 
     [Test]
-    public void TestValidate_WhenSchemaMissingMandatorySegment_ReturnsSchema002Error()
+    public void TestValidate_WhenDefinitionMissingMandatorySegment_ReturnsDefinition002Error()
     {
         // Arrange
-        var schemaKey = EdiSchemaKey.ForX12("850", "004", "010");
-        var schema = new EdiTransactionSchema(
-            key: schemaKey,
+        var definitionKey = EdiDefinitionKey.ForX12("850", "004", "010");
+        var definition = new EdiTransactionDefinition(
+            key: definitionKey,
             description: "Purchase Order",
-            loops: ImmutableArray<EdiLoopSchema>.Empty,
+            loops: ImmutableArray<EdiLoopDefinition>.Empty,
             segments: ImmutableArray.Create(
-                new EdiSegmentSchema("BEG", "Beginning Segment", EdiUsage.Mandatory, 1, ImmutableArray<EdiElementSchema>.Empty),
-                new EdiSegmentSchema("N1", "Name", EdiUsage.Mandatory, 1, ImmutableArray<EdiElementSchema>.Empty)));
+                new EdiSegmentDefinition("BEG", "Beginning Segment", EdiUsage.Mandatory, 1, ImmutableArray<EdiElementDefinition>.Empty),
+                new EdiSegmentDefinition("N1", "Name", EdiUsage.Mandatory, 1, ImmutableArray<EdiElementDefinition>.Empty)));
 
-        var registry = new EdiSchemaRegistry().WithSchema(schema);
-        var document = EdiDocument.Parse(ValidX12, new EdiParseOptions { SchemaRegistry = registry });
+        var registry = new EdiDefinitionRegistry().WithDefinition(definition);
+        var document = EdiDocument.Parse(ValidX12, new EdiParseOptions { DefinitionRegistry = registry });
 
         // Act
-        var result = EdiValidator.Create(new EdiValidatorOptions { SchemaRegistry = registry }).Validate(document);
+        var result = EdiValidator.Create(new EdiValidatorOptions { DefinitionRegistry = registry }).Validate(document);
 
         // Assert
-        Assert.That(result.Errors.Any(e => e.Code == "SCHEMA-002" && e.SegmentId == "N1"), Is.True);
+        Assert.That(result.Errors.Any(e => e.Code == "DEFINITION-002" && e.SegmentId == "N1"), Is.True);
     }
 
     [Test]

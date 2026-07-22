@@ -1,0 +1,126 @@
+{
+  "key": {
+    "dialect": "X12",
+    "transactionType": "810",
+    "version": "004",
+    "release": "010",
+    "controllingAgency": null,
+    "associationCode": null
+  },
+  "description": "X12 004010 Invoice (810) schema — expanded (best-effort from public references)",
+  "loops": [],
+  "segments": [
+    { "id": "ISA", "description": "Interchange Control Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"AuthorizationInformationQualifier","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":2,"name":"AuthorizationInformation","usage":"Optional","dataType":"AN","minLength":10,"maxLength":10},
+        {"position":3,"name":"SecurityInformationQualifier","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":4,"name":"SecurityInformation","usage":"Optional","dataType":"AN","minLength":10,"maxLength":10},
+        {"position":5,"name":"InterchangeIdQualifier1","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":6,"name":"InterchangeSenderId","usage":"Mandatory","dataType":"AN","minLength":15,"maxLength":15},
+        {"position":7,"name":"InterchangeIdQualifier2","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":8,"name":"InterchangeReceiverId","usage":"Mandatory","dataType":"AN","minLength":15,"maxLength":15},
+        {"position":9,"name":"InterchangeDate","usage":"Mandatory","dataType":"DT","minLength":6,"maxLength":6},
+        {"position":10,"name":"InterchangeTime","usage":"Mandatory","dataType":"TM","minLength":4,"maxLength":4},
+        {"position":11,"name":"InterchangeControlStandardsId","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":12,"name":"InterchangeControlVersionNumber","usage":"Mandatory","dataType":"ID","minLength":5,"maxLength":5},
+        {"position":13,"name":"InterchangeControlNumber","usage":"Mandatory","dataType":"N0","minLength":9,"maxLength":9},
+        {"position":14,"name":"AcknowledgementRequested","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":15,"name":"UsageIndicator","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":16,"name":"ComponentElementSeparator","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":1}
+      ]},
+
+    { "id": "GS", "description": "Functional Group Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"FunctionalIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":2,"name":"ApplicationSenderCode","usage":"Mandatory","dataType":"AN","minLength":2,"maxLength":15},
+        {"position":3,"name":"ApplicationReceiverCode","usage":"Mandatory","dataType":"AN","minLength":2,"maxLength":15},
+        {"position":4,"name":"Date","usage":"Mandatory","dataType":"DT","minLength":8,"maxLength":8},
+        {"position":5,"name":"Time","usage":"Mandatory","dataType":"TM","minLength":4,"maxLength":8},
+        {"position":6,"name":"GroupControlNumber","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":9},
+        {"position":7,"name":"ResponsibleAgencyCode","usage":"Mandatory","dataType":"ID","minLength":1,"maxLength":2},
+        {"position":8,"name":"Version","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":12}
+      ]},
+
+    { "id": "ST", "description": "Transaction Set Header", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"TransactionSetIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":3,"maxLength":3},
+        {"position":2,"name":"TransactionSetControlNumber","usage":"Mandatory","dataType":"AN","minLength":4,"maxLength":9}
+      ]},
+
+    { "id": "BIG", "description": "Beginning Segment for Invoice", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"DateCreated","usage":"Mandatory","dataType":"DT","minLength":6,"maxLength":8},
+        {"position":2,"name":"InvoiceNumber","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":22},
+        {"position":3,"name":"PurchaseOrderNumber","usage":"Optional","dataType":"AN","minLength":1,"maxLength":22}
+      ]},
+
+    { "id": "REF", "description": "Reference Identification", "usage": "Optional", "maxRepeat": 12, "elements": [
+        {"position":1,"name":"ReferenceIdentificationQualifier","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":3},
+        {"position":2,"name":"ReferenceIdentification","usage":"Optional","dataType":"AN","minLength":1,"maxLength":30}
+      ]},
+
+    { "id": "ITD", "description": "Terms of Sale/Deferred Terms of Sale", "usage": "Optional", "maxRepeat": 5, "elements": [
+        {"position":1,"name":"TermsTypeCode","usage":"Optional","dataType":"ID","minLength":1,"maxLength":2},
+        {"position":2,"name":"TermsBasisDateCode","usage":"Optional","dataType":"ID","minLength":1,"maxLength":2}
+      ]},
+
+    { "id": "DTM", "description": "Date/Time Reference", "usage": "Optional", "maxRepeat": 10, "elements": [
+        {"position":1,"name":"DateTimeQualifier","usage":"Mandatory","dataType":"ID","minLength":3,"maxLength":3},
+        {"position":2,"name":"Date","usage":"Optional","dataType":"DT","minLength":6,"maxLength":8}
+      ]},
+
+    { "id": "N1", "description": "Name", "usage": "Optional", "maxRepeat": 200, "elements": [
+        {"position":1,"name":"EntityIdentifierCode","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":3},
+        {"position":2,"name":"Name","usage":"Optional","dataType":"AN","minLength":1,"maxLength":60},
+        {"position":3,"name":"IdentificationCodeQualifier","usage":"Optional","dataType":"ID","minLength":1,"maxLength":2},
+        {"position":4,"name":"IdentificationCode","usage":"Optional","dataType":"AN","minLength":2,"maxLength":80}
+      ]},
+
+    { "id": "N3", "description": "Address Information", "usage": "Optional", "maxRepeat": 2, "elements": [
+        {"position":1,"name":"AddressInformation1","usage":"Mandatory","dataType":"AN","minLength":1,"maxLength":55},
+        {"position":2,"name":"AddressInformation2","usage":"Optional","dataType":"AN","minLength":1,"maxLength":55}
+      ]},
+
+    { "id": "N4", "description": "Geographic Location", "usage": "Optional", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"CityName","usage":"Optional","dataType":"AN","minLength":2,"maxLength":30},
+        {"position":2,"name":"StateOrProvinceCode","usage":"Optional","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":3,"name":"PostalCode","usage":"Optional","dataType":"ID","minLength":3,"maxLength":15},
+        {"position":4,"name":"CountryCode","usage":"Optional","dataType":"ID","minLength":2,"maxLength":3}
+      ]},
+
+    { "id": "IT1", "description": "Baseline Item Data (Invoice Detail)", "usage": "Mandatory", "maxRepeat": 100000, "elements": [
+        {"position":1,"name":"AssignedIdentification","usage":"Optional","dataType":"AN","minLength":1,"maxLength":20},
+        {"position":2,"name":"QuantityInvoiced","usage":"Mandatory","dataType":"R","minLength":1,"maxLength":15},
+        {"position":3,"name":"UnitOrBasisForMeasurementCode","usage":"Mandatory","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":4,"name":"UnitPrice","usage":"Mandatory","dataType":"R","minLength":1,"maxLength":17},
+        {"position":5,"name":"BasisOfUnitPriceCode","usage":"Optional","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":6,"name":"ProductServiceIDQualifier1","usage":"Conditional","dataType":"ID","minLength":2,"maxLength":2},
+        {"position":7,"name":"ProductServiceID1","usage":"Conditional","dataType":"AN","minLength":1,"maxLength":48}
+      ]},
+
+    { "id": "PID", "description": "Product/Item Description", "usage": "Optional", "maxRepeat": 1000, "elements": [
+        {"position":1,"name":"ItemDescriptionType","usage":"Optional","dataType":"ID","minLength":1,"maxLength":1},
+        {"position":2,"name":"Description","usage":"Optional","dataType":"AN","minLength":1,"maxLength":80}
+      ]},
+
+    { "id": "TDS", "description": "Total Monetary Value Summary", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"MonetaryAmount","usage":"Mandatory","dataType":"R","minLength":1,"maxLength":18}
+      ]},
+
+    { "id": "CTT", "description": "Transaction Totals", "usage": "Optional", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfLineItems","usage":"Optional","dataType":"N0","minLength":1,"maxLength":6}
+      ]},
+
+    { "id": "SE", "description": "Transaction Set Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfIncludedSegments","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":10},
+        {"position":2,"name":"TransactionSetControlNumber","usage":"Mandatory","dataType":"AN","minLength":4,"maxLength":9}
+      ]},
+
+    { "id": "GE", "description": "Functional Group Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfTransactionSetsIncluded","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":6},
+        {"position":2,"name":"GroupControlNumber","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":9}
+      ]},
+
+    { "id": "IEA", "description": "Interchange Control Trailer", "usage": "Mandatory", "maxRepeat": 1, "elements": [
+        {"position":1,"name":"NumberOfIncludedFunctionalGroups","usage":"Mandatory","dataType":"N0","minLength":1,"maxLength":5},
+        {"position":2,"name":"InterchangeControlNumber","usage":"Mandatory","dataType":"N0","minLength":9,"maxLength":9}
+      ]}
+  ]
+}

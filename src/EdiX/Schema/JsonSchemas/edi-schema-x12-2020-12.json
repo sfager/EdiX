@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.org/schemas/edi/edi-schema-x12-2020-12.json",
+  "title": "Edi Transaction Schema - X12",
+  "type": "object",
+  "required": ["key", "description", "segments"],
+  "properties": {
+    "key": {"$ref": "#/$defs/x12Key"},
+    "description": {"type": "string"},
+    "loops": {"type": "array", "items": {"$ref": "#/$defs/loop"}},
+    "segments": {"type": "array", "items": {"$ref": "#/$defs/segment"}}
+  },
+  "$defs": {
+    "x12Key": {
+      "type": "object",
+      "required": ["dialect", "transactionType", "version", "release"],
+      "properties": {
+        "dialect": {"type": "string", "const": "X12"},
+        "transactionType": {"type": "string"},
+        "version": {"type": "string"},
+        "release": {"type": "string"},
+        "controllingAgency": {"type": ["string", "null"]},
+        "associationCode": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+
+    "usageEnum": {
+      "type": "string",
+      "enum": ["Mandatory", "Optional", "NotUsed"]
+    },
+
+    "condition": {
+      "type": "object",
+      "required": ["conditionType", "positions"],
+      "properties": {
+        "conditionType": {"type": "string"},
+        "positions": {"type": "array", "items": {"type": "integer", "minimum": 1}}
+      },
+      "additionalProperties": false
+    },
+
+    "element": {
+      "type": "object",
+      "required": ["position", "name", "usage", "dataType", "minLength", "maxLength"],
+      "properties": {
+        "position": {"type": "integer", "minimum": 1},
+        "name": {"type": "string"},
+        "usage": {"$ref": "#/$defs/usageEnum"},
+        "dataType": {"type": "string"},
+        "minLength": {"type": "integer", "minimum": 0},
+        "maxLength": {"type": "integer", "minimum": 0},
+        "allowedValues": {"type": "array", "items": {"type": "string"}},
+        "conditions": {"type": "array", "items": {"$ref": "#/$defs/condition"}}
+      },
+      "additionalProperties": false
+    },
+
+    "segment": {
+      "type": "object",
+      "required": ["id", "description", "usage", "maxRepeat", "elements"],
+      "properties": {
+        "id": {"type": "string"},
+        "description": {"type": "string"},
+        "usage": {"$ref": "#/$defs/usageEnum"},
+        "maxRepeat": {"type": "integer", "minimum": 1},
+        "elements": {"type": "array", "items": {"$ref": "#/$defs/element"}}
+      },
+      "additionalProperties": false
+    },
+
+    "loop": {
+      "type": "object",
+      "required": ["loopId", "triggerSegmentId", "maxRepeat", "segmentIds", "childLoops"],
+      "properties": {
+        "loopId": {"type": "string"},
+        "triggerSegmentId": {"type": "string"},
+        "maxRepeat": {"type": "integer", "minimum": 1},
+        "segmentIds": {"type": "array", "items": {"type": "string"}},
+        "childLoops": {"type": "array", "items": {"$ref": "#/$defs/loop"}}
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
